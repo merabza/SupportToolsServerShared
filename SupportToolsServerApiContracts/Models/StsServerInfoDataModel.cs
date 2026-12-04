@@ -12,6 +12,8 @@ namespace SupportToolsServerApiContracts.Models;
 //OpenPort-ის ჩართვისას ინსტალაცია და საინსტალაციო სკრიპტი სერვისის Kestrel-ის პორტებს სერვერის firewall-ში ხსნის.
 //SpaEnvMode Vite-ის mode-ია, რომლითაც პროექტის ამ სერვერზე გამოქვეყნებისას React ფრონტი იბილდება (dotnet publish
 ///p:SpaMode=...); null ნიშნავს, რომ csproj-ის ნაგულისხმევი (production) მოქმედებს.
+//HtmlDeployFolder IsHtml ტიპის პროექტისთვის სერვერზე ფოლდერია (მაგ. /home/corpora/public_html), რომელშიც კლიენტის
+//Update Html public_html-ის ფაილებს გაშლის; ეს სამიზნე სერვერის გზაა და კანონიკურ ფორმაში არ გადადის. null — არ არის.
 //CurrentDatabaseParameters და NewDatabaseParameters null-ია, თუ ისინი არ არის
 public sealed class StsServerInfoDataModel
 {
@@ -25,6 +27,7 @@ public sealed class StsServerInfoDataModel
     public string? ServiceUserName { get; set; }
     public bool OpenPort { get; set; }
     public string? SpaEnvMode { get; set; }
+    public string? HtmlDeployFolder { get; set; }
     public List<string> AllowToolsList { get; set; } = [];
     public StsDatabaseParametersDataModel? CurrentDatabaseParameters { get; set; }
     public StsDatabaseParametersDataModel? NewDatabaseParameters { get; set; }
