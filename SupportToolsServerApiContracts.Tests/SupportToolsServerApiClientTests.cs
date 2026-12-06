@@ -1949,6 +1949,110 @@ public sealed class SupportToolsServerApiClientTests
     }
 
     [Fact]
+    public async Task GetProjectModelTemplates_GetsTheListWithTheVersionsWithoutTheMessageHub()
+    {
+        using var handler = new StubHttpMessageHandler(HttpStatusCode.OK,
+            """[{"name":"Service","content":"{\"ProjectType\":\"IsService\"}","version":1},{"name":"Web App","content":"{}","version":3}]""");
+
+        (Result<List<StsProjectModelTemplateDataModel>> result, string output) =
+            await CaptureConsole(() => CreateClient(handler).GetProjectModelTemplates());
+
+        Assert.Equal(string.Empty, output);
+        Assert.Equal(HttpMethod.Get, handler.LastRequestMethod);
+        Assert.Equal("/api/v1/projectmodeltemplates", handler.LastRequestUri!.AbsolutePath);
+        Assert.Equal(2, result.Value.Count);
+        Assert.Equal("""{"ProjectType":"IsService"}""", result.Value[0].Content);
+        Assert.Equal("Web App", result.Value[1].Name);
+        Assert.Equal(3, result.Value[1].Version);
+    }
+
+    [Fact]
+    public async Task GetProjectModelTemplate_GetsTheRecordOfTheEscapedKeyWithoutTheMessageHub()
+    {
+        using var handler = new StubHttpMessageHandler(HttpStatusCode.OK,
+            """{"name":"Web App/1","content":"{}","version":2}""");
+
+        (Result<StsProjectModelTemplateDataModel> result, string output) =
+            await CaptureConsole(() => CreateClient(handler).GetProjectModelTemplate("Web App/1"));
+
+        Assert.Equal(string.Empty, output);
+        Assert.Equal(HttpMethod.Get, handler.LastRequestMethod);
+        Assert.Equal("/api/v1/projectmodeltemplates/Web%20App%2F1", handler.LastRequestUri!.AbsolutePath);
+        Assert.Equal("{}", result.Value.Content);
+        Assert.Equal(2, result.Value.Version);
+    }
+
+    [Fact]
+    public async Task UpdateProjectModelTemplate_PostsTheRecordToTheEscapedKeyAndReturnsTheNewVersion()
+    {
+        using var handler = new StubHttpMessageHandler(HttpStatusCode.OK, "4");
+        var template = new StsProjectModelTemplateDataModel
+        {
+            Name = "Web App/1", Content = """{"MainProjectName":"{ProjectName}"}""", Version = 3
+        };
+
+        (Result<int> result, string output) = await CaptureConsole(() =>
+            CreateClient(handler).UpdateProjectModelTemplate("Web App/1", template));
+
+        Assert.Equal(4, result.Value);
+        Assert.Equal(string.Empty, output);
+        Assert.Equal(HttpMethod.Post, handler.LastRequestMethod);
+        Assert.Equal("/api/v1/projectmodeltemplates/update/Web%20App%2F1", handler.LastRequestUri!.AbsolutePath);
+        StsProjectModelTemplateDataModel sent =
+            JsonConvert.DeserializeObject<StsProjectModelTemplateDataModel>(handler.LastRequestBody!)!;
+        Assert.Equal("Web App/1", sent.Name);
+        Assert.Equal(template.Content, sent.Content);
+        Assert.Equal(3, sent.Version);
+    }
+
+    //The content holds the key part of the encryption key, so the console of a failed request leaves it out
+    [Fact]
+    public async Task UpdateProjectModelTemplate_DoesNotWriteTheSecretsOfAFailedRequestToTheConsole()
+    {
+        using StubHttpMessageHandler handler = ConflictHandler("ProjectModelTemplate");
+
+        (Result<int> result, string output) = await CaptureConsole(() => CreateConsoleClient(handler)
+            .UpdateProjectModelTemplate("A",
+                new StsProjectModelTemplateDataModel
+                {
+                    Name = "A", Content = """{"KeyGuidPart":"made-up-key"}""", Version = 1
+                }));
+
+        Assert.Equal("ConcurrencyConflict", result.Error.Code);
+        Assert.Contains("409 Conflict", output, StringComparison.Ordinal);
+        Assert.DoesNotContain("request body was", output, StringComparison.Ordinal);
+        Assert.DoesNotContain("made-up", output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task DeleteProjectModelTemplate_DeletesTheEscapedKeyWithTheExpectedVersion()
+    {
+        using var handler = new StubHttpMessageHandler(HttpStatusCode.OK, null);
+
+        (Result result, string output) = await CaptureConsole(async () =>
+            await CreateClient(handler).DeleteProjectModelTemplate("Web App/1", 12));
+
+        Assert.True(result.IsSuccess);
+        Assert.NotEqual(string.Empty, output);
+        Assert.Equal(HttpMethod.Delete, handler.LastRequestMethod);
+        Assert.Equal("/api/v1/projectmodeltemplates/delete/Web%20App%2F1", handler.LastRequestUri!.AbsolutePath);
+        Assert.Equal("?version=12", handler.LastRequestUri.Query);
+    }
+
+    [Fact]
+    public async Task DeleteProjectModelTemplate_WithoutVersion_SendsNoVersion()
+    {
+        using var handler = new StubHttpMessageHandler(HttpStatusCode.OK, null);
+
+        (Result result, _) = await CaptureConsole(async () =>
+            await CreateClient(handler).DeleteProjectModelTemplate("WebApp", null));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("/api/v1/projectmodeltemplates/delete/WebApp", handler.LastRequestUri!.AbsolutePath);
+        Assert.Equal(string.Empty, handler.LastRequestUri.Query);
+    }
+
+    [Fact]
     public async Task DeleteProject_DeletesTheEscapedKeyWithTheExpectedVersion()
     {
         using var handler = new StubHttpMessageHandler(HttpStatusCode.OK, null);

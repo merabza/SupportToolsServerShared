@@ -463,6 +463,43 @@ public sealed class SupportToolsServerApiClient : ApiClient
             cancellationToken);
     }
 
+    //რეესტრი: პროექტების შაბლონები, თითო JSON დოკუმენტად. შიგთავსში KeyGuidPart-ია, ამიტომ განახლების ტანი შეცდომისას
+    //კონსოლზე არ იბეჭდება
+    public Task<Result<List<StsProjectModelTemplateDataModel>>> GetProjectModelTemplates(
+        CancellationToken cancellationToken = default)
+    {
+        return GetAsyncReturn<List<StsProjectModelTemplateDataModel>>(
+            $"{SupportToolsServerApiRoutes.ProjectModelTemplates.Base}{SupportToolsServerApiRoutes.ProjectModelTemplates.List}",
+            false, cancellationToken);
+    }
+
+    public Task<Result<StsProjectModelTemplateDataModel>> GetProjectModelTemplate(string key,
+        CancellationToken cancellationToken = default)
+    {
+        return GetAsyncReturn<StsProjectModelTemplateDataModel>(
+            $"{SupportToolsServerApiRoutes.ProjectModelTemplates.Base}/{Uri.EscapeDataString(key)}", false,
+            cancellationToken);
+    }
+
+    //upsert: projectModelTemplate.Version მოსალოდნელი ვერსიაა (0 — შექმნა). წარმატებისას ბრუნდება ახალი ვერსია
+    public Task<Result<int>> UpdateProjectModelTemplate(string key,
+        StsProjectModelTemplateDataModel projectModelTemplate, CancellationToken cancellationToken = default)
+    {
+        var bodyJsonData = JsonConvert.SerializeObject(projectModelTemplate);
+
+        return PostAsyncReturn<int>(
+            $"{SupportToolsServerApiRoutes.ProjectModelTemplates.Base}{SupportToolsServerApiRoutes.ProjectModelTemplates.UpdatePrefix}/{Uri.EscapeDataString(key)}",
+            false, bodyJsonData, true, cancellationToken);
+    }
+
+    public ValueTask<Result> DeleteProjectModelTemplate(string key, int? version,
+        CancellationToken cancellationToken = default)
+    {
+        return DeleteAsync(
+            $"{SupportToolsServerApiRoutes.ProjectModelTemplates.Base}{SupportToolsServerApiRoutes.ProjectModelTemplates.DeletePrefix}/{Uri.EscapeDataString(key)}{VersionQuery(version)}",
+            cancellationToken);
+    }
+
     //რეესტრი: საიდუმლო ფაილები, კანონიკური გზით. სია მხოლოდ მეტამონაცემებია (Sha256, Length), შიგთავსი GetStoredFile-ით
     //მოდის. შიგთავსი საიდუმლოა, ამიტომ განახლების ტანი შეცდომისას კონსოლზე არ იბეჭდება
     public Task<Result<List<StsStoredFileInfoDataModel>>> GetStoredFiles(CancellationToken cancellationToken = default)
