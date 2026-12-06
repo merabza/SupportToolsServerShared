@@ -728,6 +728,34 @@ public sealed class StsDataModelVersionTests
         Assert.Equal(7, read.Version);
     }
 
+    [Fact]
+    public void StsProjectModelTemplateDataModel_ReadsAMissingVersionAsZero()
+    {
+        var model = JsonConvert.DeserializeObject<StsProjectModelTemplateDataModel>(
+            """{"Name":"Service","Content":"{}"}""")!;
+
+        Assert.Equal("Service", model.Name);
+        Assert.Equal("{}", model.Content);
+        Assert.Equal(0, model.Version);
+    }
+
+    [Fact]
+    public void StsProjectModelTemplateDataModel_RoundTripsTheContentUnchanged()
+    {
+        var model = new StsProjectModelTemplateDataModel
+        {
+            Name = "Service",
+            Content = "{\r\n  \"MainProjectName\": \"{ProjectName}\",\t\"Text\": \"ა\"\r\n}",
+            Version = 7
+        };
+
+        var read = JsonConvert.DeserializeObject<StsProjectModelTemplateDataModel>(JsonConvert.SerializeObject(model))!;
+
+        Assert.Equal(model.Name, read.Name);
+        Assert.Equal(model.Content, read.Content);
+        Assert.Equal(7, read.Version);
+    }
+
     //An upload without Version creates the file
     [Fact]
     public void StsStoredFileDataModel_ReadsAMissingVersionAsZero()

@@ -263,6 +263,26 @@ public static class SupportToolsServerApiRoutes
         public const string Delete = DeletePrefix + "/{key}";
     }
 
+    //პროექტების შაბლონები (ProjectModelTemplates), თითო JSON დოკუმენტად
+    public static class ProjectModelTemplates
+    {
+        public const string Base = "/projectmodeltemplates";
+
+        // GET api/v1/projectmodeltemplates
+        public const string List = "";
+
+        // GET api/v1/projectmodeltemplates/{key}
+        public const string ByKey = "/{key}";
+
+        // POST api/v1/projectmodeltemplates/update/{key}
+        public const string UpdatePrefix = "/update";
+        public const string Update = UpdatePrefix + "/{key}";
+
+        // DELETE api/v1/projectmodeltemplates/delete/{key}?version=N
+        public const string DeletePrefix = "/delete";
+        public const string Delete = DeletePrefix + "/{key}";
+    }
+
     //საიდუმლო ფაილები. გზა route-ის key-ში ვერ ჩაჯდება (\, :), ამიტომ GET-სა და DELETE-ს ის query-ში (path) გადაეცემა,
     //Uri.EscapeDataString-ით, POST-ს კი ტანში. სია მხოლოდ მეტამონაცემებია, შიგთავსი content-ით მოდის
     public static class StoredFiles
