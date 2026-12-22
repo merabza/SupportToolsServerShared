@@ -28,6 +28,10 @@ public sealed class StsServerInfoDataModel
     public bool OpenPort { get; set; }
     public string? SpaEnvMode { get; set; }
     public string? HtmlDeployFolder { get; set; }
+
+    //საიტის დომენი (მაგ. app.grammar.ge), რომელიც დროებით გვერდზე გადაირთვება
+    public string? SiteDomain { get; set; }
+
     public List<string> AllowToolsList { get; set; } = [];
     public StsDatabaseParametersDataModel? CurrentDatabaseParameters { get; set; }
     public StsDatabaseParametersDataModel? NewDatabaseParameters { get; set; }

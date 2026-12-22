@@ -47,6 +47,10 @@ public sealed class StsProjectDataModel
     public string? OldDataConvertorForDataSeeder { get; set; }
     public string? AppSetEnKeysJsonFileName { get; set; }
     public string? PairedDbObjectsResultFileName { get; set; }
+
+    //პროექტის git-ებიდან ის, რომელშიც დროებითი („მიმდინარეობს სამუშაოები“) გვერდია
+    public string? MaintenanceGitName { get; set; }
+
     public string? KeyGuidPart { get; set; }
     public StsDatabaseParametersDataModel? DevDatabaseParameters { get; set; }
     public StsDatabaseParametersDataModel? ProdCopyDatabaseParameters { get; set; }
